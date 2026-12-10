@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.example.actscaffold.screens.AdminScreen
-import com.example.actscaffold.screens.HomeScreen
+import com.example.actscaffold.screens.admin.AdminScreen
+import com.example.actscaffold.screens.home.HomeScreen
 import com.example.actscaffold.screens.login.LoginScreen
 import com.example.actscaffold.screens.login.LoginViewModel
 

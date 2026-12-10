@@ -1,4 +1,4 @@
-package com.example.actscaffold.screens
+package com.example.actscaffold.screens.admin
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,17 +40,23 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.actscaffold.model.User
+import com.example.actscaffold.data.repository.LocalUsersRepository
+import com.example.actscaffold.domain.model.User
+import com.example.actscaffold.screens.home.MyBottomBar
 import com.example.actscaffold.ui.theme.RoyalBlue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminScreen(user: String, onBack: () -> Unit) {
+    val repository = remember { LocalUsersRepository() }
+    val contentIndex = rememberSaveable { mutableStateOf(0) }
+
     val usersList = remember {
-        mutableStateListOf(
-            User("$user", "admin@$user.com", "Administrador")
-        )
+        val list = mutableStateListOf<User>()
+        list.addAll(repository.getAllUsers())
+        list
     }
+    val filteredUsers = filterUserList(usersList, contentIndex.value, "Admin")
     var showDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -57,7 +64,7 @@ fun AdminScreen(user: String, onBack: () -> Unit) {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Bienvenido $user",
+                        text = "Bienvenido ${getNameCleared(user)}",
                         color = Color.White,
                         fontSize = 24.sp,
                         fontStyle = FontStyle.Italic
@@ -75,23 +82,19 @@ fun AdminScreen(user: String, onBack: () -> Unit) {
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = RoyalBlue)
             )
         },
-        bottomBar = { MyBottomBar() },
+        bottomBar = {
+            MyBottomBar(
+                selectedCategory = contentIndex.value,
+                onCategorySelected = { contentIndex.value = it }
+            )
+        },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { showDialog = true },
-                containerColor = RoyalBlue,
-                contentColor = Color.White
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Add,
-                    contentDescription = "Añadir Usuario"
-                )
-            }
+            AdminAddUserFAB(onShowDialogChange = { showDialog = it })
         }
     ) { innerPadding ->
         AdminContent(
             innerPadding = innerPadding,
-            usersList = usersList
+            usersList = filteredUsers
         )
 
         if (showDialog) {
