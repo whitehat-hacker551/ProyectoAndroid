@@ -2,13 +2,11 @@ package com.example.actscaffold.screens.admin
 
 import com.example.actscaffold.domain.model.User
 
-fun filterUserList(userList:List<User>, value:Int,rol:String)=
-    when (value){
-        1-> userList.filter{
-            it.rol.equals(rol,ignoreCase=true)
-        }
-
-        else -> {userList}
+fun filterUserList(userList: List<User>, value: Int, rol: String = ""): List<User> =
+    when (value) {
+        1 -> userList.filter { it.rol.equals("Empleado", ignoreCase = true) }
+        2 -> userList.filter { it.rol.equals("Admin", ignoreCase = true) }
+        else -> userList
     }
 
 fun getNameCleared(oldName: String): String {
