@@ -11,7 +11,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -20,6 +22,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -42,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.actscaffold.data.repository.LocalUsersRepository
 import com.example.actscaffold.domain.model.User
-import com.example.actscaffold.screens.home.MyBottomBar
 import com.example.actscaffold.ui.theme.RoyalBlue
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,7 +87,7 @@ fun AdminScreen(user: String, onBack: () -> Unit) {
             )
         },
         bottomBar = {
-            MyBottomBar(
+            AdminBottomBar(
                 selectedCategory = contentIndex.value,
                 onCategorySelected = { contentIndex.value = it }
             )
@@ -243,4 +247,61 @@ fun AddUserModal(
             }
         }
     )
+}
+
+@Composable
+fun AdminBottomBar(
+    selectedCategory: Int = 0,
+    onCategorySelected: (Int) -> Unit = {}
+) {
+    val itemColors = NavigationBarItemDefaults.colors(
+        selectedIconColor = RoyalBlue,
+        selectedTextColor = Color.White,
+        unselectedIconColor = Color.LightGray,
+        unselectedTextColor = Color.LightGray
+    )
+
+    NavigationBar(
+        containerColor = RoyalBlue,
+        contentColor = Color.White
+    ) {
+        NavigationBarItem(
+            selected = selectedCategory == 0,
+            onClick = { onCategorySelected(0) },
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Group,
+                    contentDescription = "Todos"
+                )
+            },
+            label = { Text("Todos") },
+            colors = itemColors
+        )
+
+        NavigationBarItem(
+            selected = selectedCategory == 1,
+            onClick = { onCategorySelected(1) },
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = "Empleados"
+                )
+            },
+            label = { Text("Empleados") },
+            colors = itemColors
+        )
+
+        NavigationBarItem(
+            selected = selectedCategory == 2,
+            onClick = { onCategorySelected(2) },
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.AdminPanelSettings,
+                    contentDescription = "Administradores"
+                )
+            },
+            label = { Text("Administradores") },
+            colors = itemColors
+        )
+    }
 }
